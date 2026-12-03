@@ -1,515 +1,387 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Chart Studio</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-<style>
-:root {
-  --bg:#0b1020;
-  --panel:#151f35;
-  --line:#293650;
-  --text:#edf2ff;
-  --muted:#9ba9c4;
-  --accent:#8294ff;
-}
-* { box-sizing:border-box; }
-body {
-  margin:0;
-  background:radial-gradient(circle at top,#1a2850,var(--bg) 45%);
-  color:var(--text);
-  font-family:Inter,Arial,sans-serif;
-}
-button,input,select { font:inherit; }
-button { cursor:pointer; }
-.container { max-width:1450px;margin:auto;padding:25px; }
-header {
-  display:flex;justify-content:space-between;
-  align-items:center;gap:15px;margin-bottom:25px;
-}
-h1 { margin:0;font-size:27px; }
-.subtitle { color:var(--muted);font-size:13px; }
-.layout {
-  display:grid;
-  grid-template-columns:370px 1fr;
-  gap:20px;
-}
-.panel {
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:16px;
-  padding:20px;
-  box-shadow:0 15px 40px #0003;
-}
-h2 { font-size:17px;margin-top:0; }
-label {
-  display:block;color:#cbd5eb;
-  font-size:12px;font-weight:bold;margin:15px 0 7px;
-}
-input,select {
-  width:100%;padding:11px;
-  border:1px solid #34425e;
-  border-radius:9px;
-  background:#0d1527;color:white;
-  outline:none;
-}
-input:focus,select:focus { border-color:var(--accent); }
-button {
-  border:1px solid var(--line);
-  background:#202e4b;color:white;
-  border-radius:9px;padding:10px 13px;
-}
-button:hover { border-color:var(--accent); }
-.primary {
-  background:#8294ff;color:#10182b;
-  border:0;font-weight:bold;
-}
-.full { width:100%;margin-top:15px; }
-.types {
-  display:grid;grid-template-columns:repeat(3,1fr);gap:7px;
-}
-.types button { padding:12px 3px;font-size:12px; }
-.types button.active {
-  background:#384a79;border-color:#8294ff;
-}
-.types span { display:block;font-size:20px;margin-bottom:4px; }
-.row {
-  display:grid;
-  grid-template-columns:1fr 90px 35px;
-  gap:7px;margin-bottom:8px;
-}
-.row input { min-width:0;padding:9px;font-size:13px; }
-.remove { color:#ff8294;background:#351e2a; }
-#chartArea {
-  height:450px;
-  position:relative;
-  margin-top:20px;
-}
-.toolbar {
-  display:flex;justify-content:space-between;
-  gap:10px;align-items:center;flex-wrap:wrap;
-}
-.actions { display:flex;gap:8px;flex-wrap:wrap; }
-.stats {
-  display:grid;grid-template-columns:repeat(3,1fr);
-  gap:12px;margin-top:20px;
-}
-.stat {
-  background:#0d1527;border:1px solid var(--line);
-  border-radius:12px;padding:15px;
-}
-.stat small { color:var(--muted); }
-.stat strong { display:block;font-size:22px;margin-top:5px; }
-.colors { display:flex;gap:10px;flex-wrap:wrap; }
-.swatch {
-  width:29px;height:29px;padding:0;border-radius:8px;
-}
-.note { color:var(--muted);font-size:11px; }
-@media(max-width:900px) {
-  .layout { grid-template-columns:1fr; }
-}
-@media(max-width:550px) {
-  .container { padding:12px; }
-  header { align-items:flex-start; }
-  #chartArea { height:330px; }
-  .stats { grid-template-columns:1fr 1fr; }
-  .stat:last-child { grid-column:span 2; }
-}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chart Studio Pro</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.2/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #0b1020;
+      color: #edf2ff;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      padding: 25px;
+      background: #151f35;
+      border-bottom: 1px solid #293852;
+    }
+
+    h1 {
+      margin: 0;
+      color: #a5b2ff;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: auto;
+      padding: 25px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      background: #151f35;
+      padding: 20px;
+      border: 1px solid #293852;
+      border-radius: 14px;
+    }
+
+    input, select, button {
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid #34435f;
+      background: #0b1425;
+      color: white;
+      width: 100%;
+      margin: 5px 0;
+    }
+
+    button {
+      cursor: pointer;
+      background: #8294ff;
+      color: #10182b;
+      font-weight: bold;
+    }
+
+    button:hover {
+      opacity: .85;
+    }
+
+    .chart-types {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .chart-types button {
+      background: #263654;
+      color: white;
+    }
+
+    .data-row {
+      display: grid;
+      grid-template-columns: 1fr 90px;
+      gap: 6px;
+    }
+
+    .chart-container {
+      height: 450px;
+      position: relative;
+    }
+
+    @media(max-width: 850px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 
 <body>
-<div class="container">
 
 <header>
-  <div>
-    <h1>▥ Chart Studio</h1>
-    <div class="subtitle">Turn your data into beautiful charts.</div>
-  </div>
-  <div class="actions">
-    <button id="sampleBtn">Sample data</button>
-    <button id="resetBtn">Reset</button>
-  </div>
+  <h1>Chart Studio Pro</h1>
+  <p>Create professional charts from your own data.</p>
 </header>
 
-<div class="layout">
+<div class="container">
 
-<section class="panel">
-<h2>Create your chart</h2>
+  <div class="layout">
 
-<label>Chart title</label>
-<input id="title" value="Monthly Sales">
+    <div class="panel">
+      <h2>Chart Builder</h2>
 
-<label>Chart type</label>
-<div class="types" id="types">
-  <button class="active" data-type="pie"><span>◕</span>Pie</button>
-  <button data-type="doughnut"><span>◉</span>Doughnut</button>
-  <button data-type="bar"><span>▥</span>Bar</button>
-  <button data-type="line"><span>⌁</span>Line</button>
-  <button data-type="area"><span>▱</span>Area</button>
-  <button data-type="radar"><span>✳</span>Radar</button>
-  <button data-type="polarArea"><span>◌</span>Polar</button>
-  <button data-type="scatter"><span>⠿</span>Scatter</button>
-  <button data-type="bubble"><span>◯</span>Bubble</button>
-</div>
+      <label>Chart Title</label>
+      <input id="title" value="My Chart">
 
-<label>Dataset name</label>
-<input id="series" value="Sales">
+      <label>Chart Type</label>
 
-<label>Your data</label>
-<div id="rows"></div>
-<button id="add" class="full">+ Add data row</button>
+      <div class="chart-types">
+        <button onclick="setType('bar')">Bar</button>
+        <button onclick="setType('line')">Line</button>
+        <button onclick="setType('pie')">Pie</button>
+        <button onclick="setType('doughnut')">Doughnut</button>
+        <button onclick="setType('radar')">Radar</button>
+        <button onclick="setType('polarArea')">Polar</button>
+        <button onclick="setType('scatter')">Scatter</button>
+        <button onclick="setType('bubble')">Bubble</button>
+        <button onclick="setType('area')">Area</button>
+      </div>
 
-<label>Legend</label>
-<select id="legend">
-<option value="true">Show legend</option>
-<option value="false">Hide legend</option>
-</select>
+      <h3>Your Data</h3>
 
-<label>Grid lines</label>
-<select id="grid">
-<option value="true">Show grid</option>
-<option value="false">Hide grid</option>
-</select>
+      <div id="dataRows"></div>
 
-<label>Color theme</label>
-<div class="colors" id="colors">
-<button class="swatch" style="background:#8294ff" data-color="0"></button>
-<button class="swatch" style="background:#ff806b" data-color="1"></button>
-<button class="swatch" style="background:#d58bff" data-color="2"></button>
-<button class="swatch" style="background:#54c49a" data-color="3"></button>
-<button class="swatch" style="background:#9eacc4" data-color="4"></button>
-</div>
+      <button onclick="addRow()">+ Add Data</button>
 
-<button class="primary full" id="update">Update chart</button>
-<p class="note">Your chart updates automatically as you type.</p>
-</section>
+      <button onclick="updateChart()">Update Chart</button>
 
-<section>
-<div class="panel">
+      <h3>Import Data</h3>
+      <input type="file" id="fileInput" accept=".csv,.xlsx,.xls">
 
-<div class="toolbar">
-  <div>
-    <h2 id="previewTitle">Monthly Sales</h2>
-    <div class="subtitle" id="chartInfo">Pie chart</div>
+      <button onclick="downloadChart()">Download PNG</button>
+    </div>
+
+    <div class="panel">
+      <h2 id="chartTitle">My Chart</h2>
+
+      <div class="chart-container">
+        <canvas id="myChart"></canvas>
+      </div>
+    </div>
+
   </div>
-  <div class="actions">
-    <button id="copy">Copy data</button>
-    <button class="primary" id="download">Download PNG ↓</button>
-  </div>
-</div>
-
-<div id="chartArea">
-  <canvas id="chart"></canvas>
-</div>
-
-</div>
-
-<div class="stats">
-  <div class="stat">
-    <small>Total</small>
-    <strong id="total">0</strong>
-  </div>
-  <div class="stat">
-    <small>Largest value</small>
-    <strong id="largest">0</strong>
-  </div>
-  <div class="stat">
-    <small>Data points</small>
-    <strong id="count">0</strong>
-  </div>
-</div>
-</section>
-
-</div>
 </div>
 
 <script>
-const palettes = [
- ['#8294ff','#5dd6c4','#ffbd69','#f47e9b','#aa91ff','#69b7ed','#d3df72'],
- ['#ff806b','#ffb45e','#f6d477','#df8d9b','#b77bd5','#7e9bd8'],
- ['#d58bff','#ff82b3','#9d8bff','#f2a0df','#9c78cc'],
- ['#54c49a','#a8cb68','#4fa6a0','#d0d77b','#7fbf78'],
- ['#9eacc4','#7788a6','#c1cada','#64748b','#a0aec0']
+
+let chart;
+let chartType = "bar";
+
+const colors = [
+  "#8294ff",
+  "#55c9b8",
+  "#ffbd69",
+  "#f47e9b",
+  "#aa91ff",
+  "#69b7ed",
+  "#d3df72"
 ];
 
-let chart=null;
-let type='pie';
-let palette=0;
+function addRow(label = "", value = "") {
 
-const $=id=>document.getElementById(id);
+  const container = document.getElementById("dataRows");
 
-function addRow(label='',value='') {
- const div=document.createElement('div');
- div.className='row';
+  const row = document.createElement("div");
+  row.className = "data-row";
 
- const name=document.createElement('input');
- name.placeholder='Label';
- name.value=label;
+  const name = document.createElement("input");
+  name.placeholder = "Label";
+  name.value = label;
 
- const number=document.createElement('input');
- number.type='number';
- number.placeholder='Value';
- number.step='any';
- number.value=value;
+  const number = document.createElement("input");
+  number.type = "number";
+  number.placeholder = "Value";
+  number.value = value;
 
- const remove=document.createElement('button');
- remove.textContent='×';
- remove.className='remove';
+  row.appendChild(name);
+  row.appendChild(number);
 
- div.append(name,number,remove);
- $('rows').appendChild(div);
+  container.appendChild(row);
 
- name.addEventListener('input',render);
- number.addEventListener('input',render);
-
- remove.onclick=()=>{
-   if($('rows').children.length===1) {
-     name.value='';
-     number.value='';
-   } else {
-     div.remove();
-   }
-   render();
- };
 }
 
 function getData() {
- return [...$('rows').children].map(row=>({
-   label:row.children[0].value.trim()||'Item',
-   value:Number(row.children[1].value)
- })).filter(d=>rowHasValue(d));
+
+  const rows = document.querySelectorAll(".data-row");
+
+  const labels = [];
+  const values = [];
+
+  rows.forEach(row => {
+
+    const inputs = row.querySelectorAll("input");
+
+    const label = inputs[0].value;
+    const value = inputs[1].value;
+
+    if (label.trim() !== "" && value !== "") {
+      labels.push(label);
+      values.push(Number(value));
+    }
+
+  });
+
+  return { labels, values };
+
 }
 
-function rowHasValue(d) {
- return Number.isFinite(d.value) &&
-   d.value!==null &&
-   d.label.length>0;
+function setType(type) {
+
+  chartType = type;
+  updateChart();
+
 }
 
-function money(n) {
- return new Intl.NumberFormat('en-US',{
-   maximumFractionDigits:2
- }).format(n);
+function updateChart() {
+
+  const data = getData();
+
+  const title = document.getElementById("title").value;
+
+  document.getElementById("chartTitle").textContent = title;
+
+  if (chart) {
+    chart.destroy();
+  }
+
+  let actualType = chartType === "area" ? "line" : chartType;
+
+  let datasets = [{
+    label: "My Data",
+    data: data.values,
+    backgroundColor:
+      ["pie", "doughnut", "polarArea"].includes(actualType)
+      ? colors
+      : colors[0] + "bb",
+    borderColor: colors,
+    borderWidth: 2,
+    tension: 0.35,
+    fill: chartType === "area"
+  }];
+
+  if (chartType === "bubble") {
+    datasets[0].data = data.values.map((value, i) => ({
+      x: i + 1,
+      y: value,
+      r: Math.max(5, Math.min(22, Math.sqrt(Math.abs(value))))
+    }));
+  }
+
+  if (chartType === "scatter") {
+    datasets[0].data = data.values.map((value, i) => ({
+      x: i + 1,
+      y: value
+    }));
+  }
+
+  chart = new Chart(
+    document.getElementById("myChart"),
+    {
+      type: actualType,
+      data: {
+        labels: data.labels,
+        datasets
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            labels: {
+              color: "white"
+            }
+          },
+          title: {
+            display: true,
+            text: title,
+            color: "white"
+          }
+        },
+        scales: ["pie", "doughnut", "polarArea"].includes(actualType)
+          ? {}
+          : {
+              x: {
+                ticks: { color: "white" },
+                grid: { color: "#293852" }
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { color: "white" },
+                grid: { color: "#293852" }
+              }
+            }
+      }
+    }
+  );
+
 }
 
-function render() {
- const data=getData();
- const title=$('title').value.trim()||'Untitled chart';
- const colors=palettes[palette];
+function downloadChart() {
 
- $('previewTitle').textContent=title;
- $('chartInfo').textContent=
-   type+' chart · '+data.length+' data points';
+  if (!chart) return;
 
- const total=data.reduce((s,d)=>s+d.value,0);
- const largest=data.length?
-   Math.max(...data.map(d=>d.value)):0;
+  const link = document.createElement("a");
 
- $('total').textContent=money(total);
- $('largest').textContent=money(largest);
- $('count').textContent=data.length;
+  link.href = chart.toBase64Image();
+  link.download = "my-chart.png";
 
- if(chart) chart.destroy();
+  link.click();
 
- if(!data.length) {
-   $('chartInfo').textContent='Enter data to create your chart.';
-   return;
- }
-
- let actualType=type==='area'?'line':type;
- const xy=type==='scatter'||type==='bubble';
-
- const dataset={
-   label:$('series').value||'Dataset',
-   data:data.map((d,i)=>{
-     if(type==='scatter'||type==='bubble') {
-       return {
-         x:i+1,
-         y:d.value,
-         ...(type==='bubble'?{
-           r:Math.max(5,Math.min(22,Math.sqrt(Math.abs(d.value))*1.3))
-         }:{})
-       };
-     }
-     return d.value;
-   }),
-   backgroundColor:
-     ['pie','doughnut','polarArea'].includes(type)
-     ?colors
-     :colors[0]+'bb',
-   borderColor:
-     ['pie','doughnut','polarArea'].includes(type)
-     ?'#111827':colors[0],
-   borderWidth:2,
-   borderRadius:actualType==='bar'?7:0,
-   tension:.35,
-   fill:type==='area',
-   pointRadius:5
- };
-
- const options={
-   responsive:true,
-   maintainAspectRatio:false,
-   plugins:{
-     legend:{
-       display:$('legend').value==='true',
-       labels:{color:'#c7d2e7',usePointStyle:true}
-     },
-     tooltip:{
-       backgroundColor:'#0b1222',
-       titleColor:'#fff',
-       bodyColor:'#fff'
-     }
-   }
- };
-
- if(!['pie','doughnut','polarArea'].includes(type)) {
-   options.scales={
-     x:{
-       type:xy?'linear':'category',
-       ticks:{color:'#9ba9c4'},
-       grid:{display:$('grid').value==='true',
-         color:'#293650'}
-     },
-     y:{
-       beginAtZero:true,
-       ticks:{color:'#9ba9c4'},
-       grid:{display:$('grid').value==='true',
-         color:'#293650'}
-     }
-   };
- }
-
- if(type==='radar') {
-   options.scales={
-     r:{
-       beginAtZero:true,
-       grid:{color:'#34425e'},
-       angleLines:{color:'#34425e'},
-       pointLabels:{color:'#c7d2e7'}
-     }
-   };
- }
-
- if(type==='scatter'||type==='bubble') {
-   options.scales.x.title={
-     display:true,
-     text:'Data point',
-     color:'#9ba9c4'
-   };
- }
-
- chart=new Chart($('chart'),{
-   type:actualType,
-   data:{
-     labels:xy?undefined:data.map(d=>d.label),
-     datasets:[dataset]
-   },
-   options
- });
 }
 
-$('types').onclick=e=>{
- const btn=e.target.closest('[data-type]');
- if(!btn)return;
+document.getElementById("title").addEventListener("input", updateChart);
 
- type=btn.dataset.type;
+document.getElementById("dataRows").addEventListener("input", updateChart);
 
- document.querySelectorAll('[data-type]').forEach(b=>{
-   b.classList.toggle('active',b===btn);
- });
+document.getElementById("fileInput").addEventListener("change", async function(e) {
 
- render();
-};
+  const file = e.target.files[0];
 
-$('colors').onclick=e=>{
- const btn=e.target.closest('[data-color]');
- if(!btn)return;
+  if (!file) return;
 
- palette=Number(btn.dataset.color);
- render();
-};
+  const buffer = await file.arrayBuffer();
 
-$('add').onclick=()=>{
- addRow();
- render();
-};
+  let rows;
 
-$('update').onclick=render;
+  if (file.name.toLowerCase().endsWith(".csv")) {
 
-['title','series','legend','grid'].forEach(id=>{
- $(id).addEventListener('input',render);
- $(id).addEventListener('change',render);
+    const text = await file.text();
+
+    rows = Papa.parse(text, { skipEmptyLines: true }).data;
+
+  } else {
+
+    const workbook = XLSX.read(buffer);
+
+    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+
+    rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+  }
+
+  document.getElementById("dataRows").innerHTML = "";
+
+  rows.forEach((row, i) => {
+
+    if (!row || row.length < 2) return;
+
+    if (i === 0 && isNaN(Number(row[1]))) return;
+
+    if (Number.isFinite(Number(row[1]))) {
+      addRow(String(row[0]), Number(row[1]));
+    }
+
+  });
+
+  updateChart();
+
 });
 
-$('sampleBtn').onclick=()=>{
- $('rows').innerHTML='';
- [
-  ['January',3200],
-  ['February',4100],
-  ['March',2800],
-  ['April',5200],
-  ['May',3150]
- ].forEach(d=>addRow(...d));
+addRow("January", 3200);
+addRow("February", 4100);
+addRow("March", 2800);
+addRow("April", 5200);
+addRow("May", 3150);
 
- $('title').value='Monthly Sales';
- $('series').value='Sales';
- type='pie';
- document.querySelectorAll('[data-type]').forEach(b=>{
-   b.classList.toggle('active',b.dataset.type==='pie');
- });
- render();
-};
+updateChart();
 
-$('resetBtn').onclick=()=>{
- $('rows').innerHTML='';
- addRow('Category 1',10);
- addRow('Category 2',20);
- $('title').value='My Chart';
- $('series').value='Values';
- type='bar';
- document.querySelectorAll('[data-type]').forEach(b=>{
-   b.classList.toggle('active',b.dataset.type==='bar');
- });
- render();
-};
-
-$('download').onclick=()=>{
- if(!chart)return;
-
- const link=document.createElement('a');
- link.href=chart.toBase64Image();
- link.download='my-chart.png';
- link.click();
-};
-
-$('copy').onclick=async()=>{
- const data=getData();
- const text=[
-  ['Label','Value'],
-  ...data.map(d=>[d.label,d.value])
- ].map(r=>r.join('\t')).join('\n');
-
- try {
-   await navigator.clipboard.writeText(text);
-   alert('Data copied!');
- } catch(e) {
-   alert('Clipboard unavailable.');
- }
-};
-
-[
- ['January',3200],
- ['February',4100],
- ['March',2800],
- ['April',5200],
- ['May',3150]
-].forEach(d=>addRow(...d));
-
-render();
 </script>
+
 </body>
 </html>
